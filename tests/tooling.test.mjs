@@ -309,7 +309,10 @@ describe('lean-dev tooling suite (safety gate, doctor, Windows install/uninstall
       );
       assert.equal(locRes.status, 0, locRes.stderr);
       const expectedScript = path.join(installedDir, 'skills', 'lean-dev', 'scripts', 'codex-review.mjs');
-      assert.equal(locRes.stdout.trim().toLowerCase(), expectedScript.toLowerCase());
+      assert.equal(
+        fs.realpathSync.native(locRes.stdout.trim()).toLowerCase(),
+        fs.realpathSync.native(expectedScript).toLowerCase(),
+      );
 
       // 4. Re-install without -Force refuses silent overwrite
       const noForceRes = spawnSync(
