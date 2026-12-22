@@ -1,0 +1,18 @@
+{
+  "name": "lean-dev",
+  "displayName": "项目研发管家 · Lean Dev (Triage × Hard-Spec Gate × Orca Handoff)",
+  "version": "3.9.2",
+  "description": "Lean dev workflow (v3.9). Use for multi-file development, contract/state-risk refactors, or DSH workflow changes (enforcing DSH runtime & reporting spec, cross-scope directory deletion 5-check + cold-archive/recycle-bin guards, and Stage 1/2 runtime temp/cache isolation, baseline test checks & general workspace clean gate) that need two-step mutually exclusive triage, subagent summary discovery, hard-spec planning with an explicit Invariants checklist in Window 1 Neon XHigh (no business code edits), on-demand references, in-mode Codex plan review (4 hard-blocker rubric, 2 rounds default; up to 5 for high-risk or user-approved escalation after round 2), Orca one-way handoff to a fresh execution window (Orchestrator Neon with <=15-line dual-track pointer or standalone Helium High), and real-entry verification. Skip for non-dev Q&A, read-only checks, one-off local ops, or small fixes handled directly in an execution window. (Windows verified; macOS/Linux community testing welcome)",
+  "author": {
+    "name": "苏坡浩",
+    "url": "https://github.com/sutupikk-cyber"
+  },
+  "homepage": "https://github.com/sutupikk-cyber/lean-dev",
+  "repository": "https://github.com/sutupikk-cyber/lean-dev",
+  "license": "MIT",
+  "suggestedPrompts": [
+    "先做两步互斥分流：不用写代码直接收工（答复/买借劝退/交 DSH）；需写代码时窗口 1 不写业务源码，低风险局部改动或用户明示豁免只给要点直交窗口 2（禁指旧 PLAN.md），涉及跨模块契约/持久状态/DSH 运行规范或跨范围删目录防呆则核明原有基线测试并写含不可破坏清单的硬规格计划按需读参考并送审",
+    "按 lean-dev v3.9 用只读子代理输出摘要摸底（全量回归要求 0 failed 时先核明原测试基线，重型装机核对分源与缓存隔离），跨范围删目录须先完成 5 项活跃度核查与单独置顶确认，大白话对齐后输出含不可破坏清单的硬规格计划，按需读 stage1-review-and-handoff.md 与 dsh-runtime-spec.md 完成 Codex 对照源码把关并由 Orca 携带实际方案锚点单向交棒空白窗口",
+    "基于本轮实际落盘方案锚点（或直修要点）在全新空白窗口落地（Orchestrator 模式由 Neon High 出<=15行含不可破坏清单锚点的双轨指针放行与兜底、Helium 写码；机械改动可单模直跑 Helium High），跑项目内工具/长后台命令前与交付前必读 stage2-verification.md 落实非点号隔离/超时唤醒、通用 git status -s 洁净门禁、不可破坏清单终验、离线回归与实测后用大白话直接交付"
+  ]
+}

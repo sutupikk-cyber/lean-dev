@@ -1,0 +1,38 @@
+{
+  "name": "dsh-runtime-guard",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./lib/index.js",
+  "description": "Deterministic Cordis pre-execute guardrail plugin for DeepSeek Harness (no app.asar changes)",
+  "license": "MIT",
+  "author": "苏坡浩",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sutupikk-cyber/lean-dev.git",
+    "directory": "packages/dsh-runtime-guard"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./rules": "./lib/rules.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "lib/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/rules.test.mjs tests/plugin.test.mjs",
+    "test:integration": "node tests/run-integration.mjs"
+  }
+}

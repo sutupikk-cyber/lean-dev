@@ -1,0 +1,9 @@
+_reviews/
+node_modules/
+.DS_Store
+Thumbs.db
+_tmp/
+work/_tmp/
+.test-*-sandbox-*
+*.log
+codex-cli-exe.cache

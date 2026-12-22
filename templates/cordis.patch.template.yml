@@ -1,0 +1,34 @@
+# DeepSeek Harness 运行期硬拦截插件挂载模板（cordis.patch.yml）
+# 将对应片段合入你的 DSH profile 配置文件（如 <dsh-home>/profiles/desktop/cordis.patch.yml）。
+# 如需临时旁路，设置环境变量 DSH_RUNTIME_GUARD=0 即可。
+
+# ===== 方式 1：Windows 本地路径挂载 =====
+- insert:
+    - id: runtime-guard
+      name: "file:///C:/Users/<user>/Projects/lean-dev/packages/dsh-runtime-guard/lib/index.js"
+      config:
+        enabled: true
+        protectHandoverSource: true
+        protectCrossWorkspaceWrite: true
+        # Windows 默认 true（拦截顶层 && / || 与多行 python -c）；使用 PowerShell 7+ 可改为 false
+        guardPwshSyntax: true
+        maxTempPyScriptsPerSession: 3
+        # 可选：需要纳入临时 .py 配额统计的批次父目录名，如 ["_batch_work"]
+        nestedTempWorkParents: []
+        allowedExternalRoots: []
+        exemptProjects: []
+
+# ===== 方式 2：macOS / Linux 本地路径挂载（注释掉方式 1 后启用）=====
+# - insert:
+#     - id: runtime-guard
+#       name: "file:///home/<user>/projects/lean-dev/packages/dsh-runtime-guard/lib/index.js"
+#       config:
+#         enabled: true
+#         protectHandoverSource: true
+#         protectCrossWorkspaceWrite: true
+#         # 非 Windows 平台默认 false，避免误拦 POSIX 或 PowerShell 7+ 语法
+#         guardPwshSyntax: false
+#         maxTempPyScriptsPerSession: 3
+#         nestedTempWorkParents: []
+#         allowedExternalRoots: []
+#         exemptProjects: []
