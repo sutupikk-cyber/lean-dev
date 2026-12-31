@@ -1,8 +1,25 @@
 # Changelog
 
-本项目遵循开源共创与实机透明原则：**当前仅在 Windows 环境完成实机验收通过**，macOS / Linux 已完成代码级跨平台适配并开放社区实测与 PR 共创。
+本项目遵循开源共创与实机透明原则：**当前仅在 Windows 环境完成实机验收通过**，macOS / Linux 已完成代码级跨平台适配并接入三平台 CI，开放社区实测与 PR 共创。
 
 五角色统一口径：**规划师**（`Gemini 4 Neon XHigh`）· **审查员**（`Codex gpt-6.3-astra High`）· **现场主管**（`Orchestrator Neon High`）· **施工员**（`Gemini Helium High`）· **操作员**（`DeepSeek V4.1 Flash` / `DeepSeek Harness`）。
+
+## v4.0.7（同步 v3.9.3–v4.0.7 通用演进）
+
+- **价值优先分流与防过度设计校准**：
+  - 强化 Step 0 先核用户真实目标、已有流程与不处理的损失，支持证据充分时答复「无需改动」；
+  - 区分业务项目既有约束与插件自身 `<= 5,000 Token` 体积门禁，新增业务技能正向编写规范与临时绕行「删除触发条件」规范（`references/rewrite-architecture.md`）。
+- **16 文件解耦架构与 `<= 5,000 Token` 自举瘦身**：
+  - 将原混装参考文档拆分为 7 份单一真源文档：`rewrite-architecture.md`、`stage1-review.md`、`orca-handoff.md`、`stage2-verify.md`、`safety-runtime.md`、`dsh-spec.md`、`prompts.md`；
+  - `rules/AGENTS.md` 收紧至 `<= 3,000 B`，`SKILL.md` 瘦身为清晰单向路由骨架。
+- **去向 A 重大分叉三路单轮只读审阅（`ask` / `review` / `redteam`）**：
+  - `codex-review.mjs` 拆分为薄入口 + 4 份子库（`lib/codex-bin.mjs`、`lib/git-guard.mjs`、`lib/prompt-args.mjs`、`lib/jsonl-verdict.mjs`），完整保留开源版跨平台探测、opt-in 缓存、Windows `.cmd` 转义、`CODEX_WINDOWS_SANDBOX`、`task_complete.error` 强拦截与 17 个公开导出（兼容 `scripts/doctor.mjs`）；
+  - 新增 `ask`（无草案盲审，无 `VERDICT`）、`review`（有草案默认双向实证复核）与 `redteam`（用户显式点名强反方压测），`plan` 复审锁死原阻塞与新回归验证。
+- **过审轻窗就地收口与并行写入边界**：
+  - 统一「未过审或无有效实施授权前不写业务源码」第一闸门，同时支持满足轻窗集中 4 条件时由窗口 1 按 `stage2-verify.md` 门禁就地收口，其余按 Orca 双轨模板交棒空白窗口 2；
+  - 补充已授权并行施工的写入归属/唯一合入窗、Orca 三档开窗选型（含上游版本避坑与删除触发条件）、音视频/多图分页、跨仓重活隔离、后台超时闭环与中途追问直答规则。
+- **模块化跨平台黑盒契约测试**：
+  - 将原单体插件测试拆分为 `tests/fixtures/mock-codex.mjs` 与 4 份独立套件（`codex-review-unit`、`codex-review-plan`、`codex-review-ops`、`plugin-contract`），覆盖全部 5 个子命令、跨平台路径与 `<= 5,000 Token` 自举上限。
 
 ## v3.9.2（开源共创首发版本）
 
@@ -30,5 +47,5 @@
 
 ## v3.7.0
 
-- **新增 DSH 运行与汇报按需规范唯一真源**（`references/dsh-runtime-spec.md`）：完整保留原四件套（唯一入口、禁绕过开关、Skill 索引、端口挂旧工作区显式报错），补齐轻模型减负（`AGENTS.md <= 800`、`SKILL.md <= 3,000` 字拆箱、预建 `BUGS.md`、防吞错/防挂死/保成果）、双层白话摘要（分项闭合 + 跨单位换算）、只读问询禁写盘并标「未写入」、敏感信息脱敏及 5 要素「转交开发单」。
+- **新增 DSH 运行与汇报按需规范唯一真源**（`references/dsh-spec.md`，原 `dsh-runtime-spec.md`）：完整保留原四件套（唯一入口、禁绕过开关、Skill 索引、端口挂旧工作区显式报错），补齐轻模型减负（`AGENTS.md <= 800`、`SKILL.md <= 3,000` 字拆箱、预建 `BUGS.md`、防吞错/防挂死/保成果）、双层白话摘要（分项闭合 + 跨单位换算）、只读问询禁写盘并标「未写入」、敏感信息脱敏及 5 要素「转交开发单」。
 - **严格守住适用边界**：仅适用于由 DeepSeek Harness 日常运行且改造用户工作流的项目；非 DSH 普通开发仓严禁套用拒审。

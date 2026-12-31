@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Unified serial offline test runner for `npm test` and 3-platform CI.
- * Runs plugin tests, tooling tests, zero-dependency dsh-runtime-guard tests,
+ * Runs modular plugin tests, tooling tests, zero-dependency dsh-runtime-guard tests,
  * and generic public safety checks (without --verify-git-author so community PRs pass).
  */
 import { spawnSync } from 'node:child_process';
@@ -13,9 +13,15 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 
 const steps = [
   {
-    label: 'plugin tests (codex-review.test.mjs)',
+    label: 'plugin & codex-review tests (unit, plan, ops, plugin-contract)',
     cmd: process.execPath,
-    args: ['--test', path.join(REPO_ROOT, 'tests', 'codex-review.test.mjs')],
+    args: [
+      '--test',
+      path.join(REPO_ROOT, 'tests', 'codex-review-unit.test.mjs'),
+      path.join(REPO_ROOT, 'tests', 'codex-review-plan.test.mjs'),
+      path.join(REPO_ROOT, 'tests', 'codex-review-ops.test.mjs'),
+      path.join(REPO_ROOT, 'tests', 'plugin-contract.test.mjs'),
+    ],
     cwd: REPO_ROOT,
   },
   {

@@ -1,8 +1,8 @@
 {
   "name": "lean-dev",
-  "version": "3.9.2",
+  "version": "4.0.7",
   "type": "module",
-  "description": "Multi-agent dev workflow plugin (triage, hard-spec planning, read-only Codex review, Orca handoff, DSH runtime guard) for Antigravity, Orca, Codex, and DeepSeek Harness.",
+  "description": "Multi-agent dev workflow plugin (value-first triage, hard-spec planning, read-only Codex review, Orca handoff, DSH runtime guard) for Antigravity, Orca, Codex, and DeepSeek Harness.",
   "license": "MIT",
   "author": {
     "name": "苏坡浩",
@@ -21,7 +21,7 @@
   },
   "scripts": {
     "test": "node scripts/run-all-tests.mjs",
-    "test:plugin": "node --test tests/codex-review.test.mjs",
+    "test:plugin": "node --test tests/codex-review-unit.test.mjs tests/codex-review-plan.test.mjs tests/codex-review-ops.test.mjs tests/plugin-contract.test.mjs",
     "test:tooling": "node --test tests/tooling.test.mjs",
     "test:guard": "npm --prefix packages/dsh-runtime-guard test",
     "test:dsh-integration": "npm --prefix packages/dsh-runtime-guard run test:integration",

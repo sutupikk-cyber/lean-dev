@@ -211,7 +211,7 @@ describe('lean-dev tooling suite (safety gate, doctor, Windows install/uninstall
     const projDir = path.join(scratch, 'sample-proj');
     const projPluginDir = path.join(projDir, '.agents', 'plugins', 'lean-dev');
     fs.mkdirSync(projPluginDir, { recursive: true });
-    fs.writeFileSync(path.join(projPluginDir, 'plugin.json'), JSON.stringify({ name: 'lean-dev', version: '3.9.2' }), 'utf8');
+    fs.writeFileSync(path.join(projPluginDir, 'plugin.json'), JSON.stringify({ name: 'lean-dev', version: '4.0.7' }), 'utf8');
 
     // Keep git directory on PATH while hiding optional tools like orca/dsh
     const okRes = spawnSync(
@@ -288,7 +288,9 @@ describe('lean-dev tooling suite (safety gate, doctor, Windows install/uninstall
       assert.equal(instRes.status, 0, instRes.stderr);
       assert.equal(fs.existsSync(path.join(installedDir, 'plugin.json')), true);
       assert.equal(fs.existsSync(path.join(installedDir, 'rules', 'AGENTS.md')), true);
+      assert.equal(fs.existsSync(path.join(installedDir, 'skills', 'lean-dev', 'references', 'stage1-review.md')), true);
       assert.equal(fs.existsSync(path.join(installedDir, 'skills', 'lean-dev', 'scripts', 'codex-review.mjs')), true);
+      assert.equal(fs.existsSync(path.join(installedDir, 'skills', 'lean-dev', 'scripts', 'lib', 'codex-bin.mjs')), true);
       assert.match(instRes.stdout, /\.agents\\plugins\\lean-dev\\skills\\lean-dev\\scripts\\codex-review\.mjs/);
 
       // 3. Project-first locator snippet picks isolated project copy over global install

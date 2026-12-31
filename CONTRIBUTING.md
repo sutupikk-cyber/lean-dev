@@ -22,7 +22,7 @@ npm test
 
 `npm test` 会串行执行：
 
-1. `tests/codex-review.test.mjs`（插件契约、跨平台 `codex-review.mjs`、项目优先外审定位与模板规范）
+1. `tests/codex-review-{unit,plan,ops}.test.mjs` 与 `tests/plugin-contract.test.mjs`（16 文件插件契约、跨平台 `codex-review.mjs` 5 子命令、项目优先外审定位与模板规范）
 2. `tests/tooling.test.mjs`（脱敏门禁、环境自检、以及 Windows 下的隔离安装/卸载验证）
 3. `packages/dsh-runtime-guard` 零依赖单元测试（`rules.test.mjs` + `plugin.test.mjs`）
 4. `scripts/check-public-safety.mjs`（通用隐私与脱敏门禁）

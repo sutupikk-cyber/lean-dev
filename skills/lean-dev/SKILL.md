@@ -1,74 +1,35 @@
 ---
 name: lean-dev
 description: >-
-  Lean dev workflow (v3.9). Use for multi-file dev,
-  contract/state-risk refactors, or DSH workflow changes needing two-step
-  triage, subagent summary discovery,
-  hard-spec planning with Invariants
-  in Window 1 Neon XHigh (no business code edits), cross-scope deletion
-  5-check & archive/recycle-bin guard, on-demand references, in-mode Codex
-  plan review (2 rounds default;
-  up to 5), Orca one-way handoff,
-  and real-entry verification. Skip for non-dev Q&A, read-only checks,
-  or small direct fixes.
+  Evaluate whether a development change is needed, audit projects for simplification,
+  plan or implement fixes, refactors and DSH workflow changes. Use for Codex review,
+  authorized Orca handoff and delivery checks. Everyday use of delivered tools stays with DSH.
 ---
 
-# 项目研发管家 · Lean Dev（v3.9 纯规划不写码 × 运行时防呆 × 不可破坏清单）
+# 项目研发管家 · Lean Dev
 
-定位：配合 Antigravity `/plan`、**Orca 自动交棒**与 **DeepSeek Harness 运行轨**，守住 **窗口 1 `Neon (XHigh)` 绝不写业务代码**、**两步互斥分流**、**硬规格计划（含不可破坏清单）对照真源码外审**与 **空白新窗极简交棒和终验**。
+## Step 0  先定交付物，再决定是否开发
 
-## 五角色闭环分工与开窗入口
+读用户原话、最新更正和已有主记录，分清用户要的结果、必要约束和可替换的做法。已有具体决定继续有效，只有用户改变决定、适用条件变化或新证据推翻原判断时才重评。笼统的「全面维修」「精简」不重开已否决事项。研究、复盘、核查或仅要方案，交付所求即停。明确要求实现的目标按授权推进。
 
-| 角色 | 模型 / 工具 | 核心职责 | 明确边界（不干什么） |
-|---|---|---|---|
-| **总分流 + 总规划** | `Gemini 4 Neon (XHigh)`（窗口 1） | 两步互斥分流；轻快直修只出要点；正式立项摘要摸底、大白话对齐、写硬规格计划（含不可破坏清单）、送审并仅落盘计划 | **绝不写或修改项目业务源码** |
-| **独立只读外审** | `Codex gpt-6.3-astra`（`high`，窗口 1 内调） | 对照真源码只读审阅 4 类硬阻塞、契约与不可破坏清单（常规 2 轮；高危/僵住经批准最高 5 轮） | 不改文件、不抠非阻塞、不审非研发 |
-| **编程现场主管** | `Orchestrator (Neon)` 内 `Neon (High)`（窗口 2） | 接方案锚点或直修要点仅出 `<= 15` 行极简指针放行施工、盯进度与卡壳救场 | **严禁重做分流、外审或逐段重抄计划** |
-| **一线施工主程** | `Helium`（编排执行端 / 单模 `Helium (High)` 直跑） | 写业务代码、跑回归、隔离真样本/第一入口实测、DSH 运行与汇报走查并对照不可破坏清单终验 | 不擅自改大方向；卡壳回传 `Neon (High)` |
-| **日常业务运行** | `DeepSeek Harness`（`DeepSeek V4.1 Flash`） | 按既有入口日常运行已交付项目产出业务结果 | 不改受追踪源码；遇缺陷记单交开发轨 |
+逐项核实候选，包含上游已定性的「真缺陷」。沿实际入口看谁在什么条件下会遇到、最终损失什么。模拟反例能证明路径存在，还要核对本机用法。分清已发生、仅模拟、样本不足和未记录。正常操作反复受阻、核心约定受损，或有证据会丢失人工成果、泄露凭据、误发误扣时，主动处理。首次迁移也按可证损失判断，无历史事故不足以排除高损风险。
 
-**开窗入口建议（从源头省额）**：
-- **已交付项目日常运行**：直接开 `DeepSeek Harness`，不进开发轨。
-- **一眼明确小修 / 改文档 / 补单测 / 机械维护**：直接开 `Orchestrator (Neon)` 或单模 `Gemini Helium (High)`，免经 `Neon (XHigh)`。
-- **复杂需求 / 新想法 / 拿不准是否写码**：开窗口 1（`Gemini 4 Neon XHigh`）走 Step 0 分流。
+先查现有流程能否解决。正常差异可保持现状。偶发故障能及时发现并安全恢复时，沿用错开操作、下游独立核对或报错重跑。核实人工负担、补救时机、重复执行的副作用。再比较局部修复与新增机制对正常路径的耗时、误拦、维护和沟通成本。撤下没有实际收益的候选，可全部无需改动。只对剩余工作分流。
 
-## Step 0：两步互斥分流（窗口 1 `Neon XHigh` 主导，严禁跳过）
+- **A 只读**。核查可以零项。高代价分叉或建议删功能、撤提交、推翻现役方案，按 [stage1-review.md](references/stage1-review.md) §4 主动独立复核。已交付项目日常运行交 DSH。新工具或返工 `>= 2` 次未明示强修，先查商业或高星开源替代，覆盖 `>= 80%` 时比较剩余缺口与迁移成本再推荐。
+- **B 轻快直修**。仅限已授权、边界清楚的低风险局部修改。读清上下文后就地修改、定向验证、检查差异并干净提交。免测或免审只作用于明确指定的环节，不改变风险分级。
+- **C 正式立项**。涉及跨模块或核心接口、持久状态、迁移、架构重写、DSH 工作流变更，走 Stage 1。仅问可行性或复盘仍按 A 回答。
 
-### 第一步：先判「要不要写业务代码」
-- **去向 A · 不写代码（本窗直接收工，严禁启动 Codex 审阅）**：
-  1. **非研发 / 纯核查**：一次性本地操作、装环境、资料检索、纯问答或只查不改；批量翻查 `> 5` 文件、长日志或大量截图时，**先派只读 `research` 子代理只带回精炼摘要**，禁主窗裸吞；
-  2. **已交付项目日常运行**：提示交回 `DeepSeek Harness` 按既有入口执行；
-  3. **买/借劝退**（新工具或连续返工 `>= 2` 次；**若用户明示只修具体缺陷，跳过本条进第二步**）：先查成熟商业软件或高星开源，覆盖 `>= 80%` 直接大白话给替代方案并收工。
+## Stage 1  窗口 1 规划与只读审阅
 
-### 第二步：确认必须写业务代码后，再判「走轻还是走重」
-- **去向 B · 轻快直修（跳过 Codex 外审；窗口 1 仍严禁写业务代码）**：
-  - 放行条件（满足任一）：① 低风险局部改动（无跨模块契约/架构变更、无持久状态或迁移、不动 DSH 规范/入口，通常 `<= 3` 文件）；② **用户已给清定位/复现样本，并明示「只修复/免测试/免审阅」（优先尊重用户明示豁免）**。
-  - 窗口 1 交棒：仅定位并整理修复要点与验收口径，**绝不修改业务源码**，直接 Orca 单向交棒空白窗口 2（**严禁在未新建计划时指向仓库残留旧 `PLAN.md`**；逐行确定用 `gemini-helium --effort high`，需兜底用 `gemini-pro-orchestrator-neon`；无 Orca 则提示手开执行窗），送达即收工。
-  - 执行窗起步：若直接从窗口 2 起步，精准改码、未豁免则跑定向测试/真样本验后干净提交交付。
-- **去向 C · 正式立项（进入 Stage 1）**：
-  - 其余涉及跨模块契约、持久状态/并发/数据迁移、DSH 运行规范或根因未明任务（未被明示豁免），先定外审档位：
-  - **常规档**（默认 `2` 轮 `gpt-6.3-astra` / `high`）或 **高危 / 升档**（须用户明确批准，最高 `5` 轮：高危提前定档，或常规 2 轮僵住停轮后批准升档）。
+1. **摸底**。由 Gemini 4 Neon (XHigh) 规划。如获准分工且需查 `> 5` 文件或大量截图，可派只读调研取摘要，主窗亲核决定结论的原始证据。按 [stage1-review.md](references/stage1-review.md) §1 核基线与必要假设。
+2. **对齐**。先查事实，授权内的技术细节自行决定。仅当选择实质影响业务结果、用法、费用或已有保护，多个合理选项后果不同，且缺少合理默认方案时，才请用户权衡。用户说「没看懂」时先重审提问必要性，技术问题直接解释结论，业务分歧用实际场景说明取舍。质疑不代表同意或撤销。必要事实无法查明时只问缺口，需明确授权的动作仍单独确认。最新更正同步至方案、送审和交接。
+3. **规划**。按 [rewrite-architecture.md](references/rewrite-architecture.md) §1 选择实现。写清改动文件、接口与数据约定、状态与异常边界、验收判据、明确不做项（Non-Goals）及按需高风险不变量。改技能读该文 §3。改 DSH 项目工作流读 [dsh-spec.md](references/dsh-spec.md)。跨范围删除按 [safety-runtime.md](references/safety-runtime.md) §1。
+4. **审阅**。按 [stage1-review.md](references/stage1-review.md) §2–3 用 [prompts.md](references/prompts.md) 的 plan 做 Codex 只读外审。主窗核实意见，必要时举证反驳。确认无需开发就说明理由停止。常规最多两轮，高危或僵住经批准最多五轮。
+5. **授权**。APPROVE 只代表技术通过；未过审或无覆盖终稿的有效实施授权前窗口 1 不写业务源码。核读完整意见，按约定交付方案。授权覆盖终稿时，按 [orca-handoff.md](references/orca-handoff.md) §1 判定：满足轻窗集中 4 条件可本窗按 [stage2-verify.md](references/stage2-verify.md) 门禁就地收口（遇扩面、契约冲突或连续 2 轮未解停手切窗口 2 或回传）；否则交棒空白窗口 2，范围未变不重复请示。仅同意方向、要求暂停或范围变化时先停工。
 
-## Stage 1（窗口 1 · `Gemini 4 Neon XHigh` 纯规划与把关窗口，绝不写业务代码）
+## Stage 2  窗口 2 施工或过审轻窗收口与验收
 
-1. **隔离摘要摸底**：翻查 `> 5` 文件、大样本或截图时，**一律派只读 `research` 子代理带回精炼摘要**（Top 缺陷、路径行号、DSH 入口与硬测试红线）；必要时仅在隔离目录跑探针，绝不改主仓业务源码；要求全量回归 `0 failed` 时先核明原基线测试现状（重型装机核对分源与缓存隔离）。
-2. **大白话对齐 & 5 项硬规格计划**：先用大白话确认改法、边界与验收口径再送审，仅做必要改动不额外抽象。计划必须写死 5 项：
-   ① 精确改动清单（文件/模块与职责）；② 接口与数据结构契约（入出参、配置、报错口径）；③ 核心状态流转、异常边界与既有红线；④ 可执行离线测试、隔离真样本与第一入口判据；⑤ **不可破坏清单（Invariants）**（`1–5` 条独占一行：「**简短标题**：无论如何实现或调整，`<具体对象>` 必须保持 `<可核验性质>`」）。
-   涉及跨范围删目录/仓库须按 `references/stage1-review-and-handoff.md` 在询问或定方案前完成 5 项活跃度核查（最近修改时间、未提交、未推送、Orca 活跃会话、周边引用）与单独置顶二次确认，默认冷归档或系统回收站禁未经专项确认直接永久销毁。
-   若项目由 DSH 日常运行且改用户工作流，**必读 [references/dsh-runtime-spec.md](references/dsh-runtime-spec.md)**：保留唯一入口、禁绕过、Skill 索引与状态错位报错，覆盖 `AGENTS.md <= 800` 禁黑话、`SKILL.md <= 3,000` 字拆箱、预建 `BUGS.md`、防吞错防挂死自带白话双类数量摘要、只读禁写盘与脱敏转交单。
-3. **同模式 Codex 只读把关**：全程留在规划模式通过 `--plan-stdin` 调 `codex-review.mjs` 对照真源码审阅（禁乒乓落盘）；仅用统一无打分 4 类硬阻塞 + 5 要素判 `APPROVE`/`REJECT`，到 `2`/`5` 上限仍 `REJECT` 强制停轮交用户拍板。
-   - **执行 Codex 外审命令或核对 4 类硬阻塞细则前，必读 [references/stage1-review-and-handoff.md](references/stage1-review-and-handoff.md)**。
-4. **仅落盘计划 + 定向单向交棒**：`APPROVE` 后仅切一次执行且只落盘计划文档（保证 `_reviews/` 在 `.gitignore`，写 `PLAN.md` 或增量更新 `PRD.md`/`TASKS.md` 并记锚点，绝不改业务源码）；按复杂度选 `Orchestrator (Neon)`（**严禁传 `--effort`**）或单模 `Helium (High)` 携带**本轮实际落盘路径及章节锚点**交棒空白窗口 2，确认 `prompt.outcome` 送达即结束窗口 1。
-   - **执行 Orca 单向交棒与故障重放前，必读 [references/stage1-review-and-handoff.md](references/stage1-review-and-handoff.md)**。
-
-## Stage 2（窗口 2 · 唯一业务代码落地与实测验收窗口）
-
-1. **按模式清晰施工**：
-   - **模式 A · `Orchestrator (Neon)`（默认）**：`Neon (High)` **严禁重做 Step 0 分流、严禁重跑外审、严禁通读无关代码、严禁逐段重抄计划**；开局仅出 **`<= 15` 行极简交棒指针**即 `exit_plan_mode` 放行 `Helium` 执行端：
-     - **正式立项（去向 C）**：① 本轮实际落盘路径及章节锚点（兼容 `PLAN.md` 或 `PRD.md` / `TASKS.md`，**严禁忽略交棒锚点去自行猜测仓库里可能残留的历史旧 `PLAN.md`**）；② 首步；③ 偏差回传条件，并**显式锚定方案中的「不可破坏清单」**。
-     - **轻快直修（去向 B）**：① 本次交棒修复要点与验收口径（**明确禁止引用仓库里可能残留的历史旧 `PLAN.md`**）；② 首步；③ 红线回传条件。
-     - `Helium` 执行端串行写码、跑定向测试并干净提交，禁人为拆段回传，仅连续 2 轮卡壳、方案冲突或撞红线时 `enter_plan_mode` 回传。
-   - **模式 B · 单模 `Gemini Helium (High)`**：仅读指定方案锚点（或直修要点，禁读旧 `PLAN.md`）与当步代码一口气落地提交，遇硬伤或清单冲突直接停手汇报。
-2. **交付前硬门禁 & 不可破坏清单终验**：全量离线回归（`0 failed`）+ **通用工作区洁净检查（`git status -s`）** + **隔离真样本核读与第一入口实测**（受限未测须首行声明）+ **DSH 运行与汇报走查** + **逐条对照「不可破坏清单」终验**（冲突停手上报，严禁静默绕过）。
-   - **跑项目内工具/长后台命令、交付前实测、网页/CP936 入口验证或 DSH 运行与汇报走查前，必读 [references/stage2-verification.md](references/stage2-verification.md)**。
-3. **大白话直接交付 & 追改新窗铁律**：首段先报不可破坏清单终验与实测结论，正文禁内部代号（`Txx`、`AC-xx`、`P0-P2`）与 SHA，路径命令放技术附录；交付后追改一律新开空白窗口（日常运行回 DeepSeek Harness）。
+- **写入前**（含 B、轻窗收口、重启与恢复）按 [orca-handoff.md](references/orca-handoff.md) §1 确认最新授权、目标状态和同仓在途工作。冲突或无法确认先停本窗写入。
+- 默认 Orchestrator (Neon) 由 Neon (High) 给出 `<= 15` 行指针，再 `exit_plan_mode` 放行 Helium。机械改动可由 Gemini Helium (High) 单模执行。依据本轮交接范围与行为测试施工，遇范围变化、契约冲突、红线或连续两次失败停手回传。
+- 缓存、重盘、后台、弹窗、音视频/多图、跨仓重活、脏提交或限流读 [safety-runtime.md](references/safety-runtime.md)。按 [stage2-verify.md](references/stage2-verify.md) 完成验证和干净提交。交付先讲实际结果、未测项与影响。
