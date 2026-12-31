@@ -101,8 +101,9 @@ describe('lean-dev v4.0 OSS plugin structure, templates, and <=5000 token self-b
     const readme = fs.readFileSync(path.join(PLUGIN_ROOT, 'README.md'), 'utf8');
     const readmeFirstLine = readme.split(/\r?\n/)[0] || '';
     assert.equal(readmeFirstLine.includes(`v${pJson.version}`), true, `README.md first line must include v${pJson.version}`);
-    assert.match(readme, /仅在 Windows/);
-    assert.match(readme, /macOS \/ Linux/);
+    assert.match(readme, /verified[\s\S]{0,40}Windows|Windows[\s\S]{0,40}verified/i);
+    assert.match(readme, /macOS\s*\/\s*Linux/i);
+    assert.match(readme, /npx skills add sutupikk-cyber\/lean-dev/);
 
     assert.ok(fs.readFileSync(path.join(PLUGIN_ROOT, 'rules/AGENTS.md')).length <= 3000, 'rules/AGENTS.md must be <= 3,000 B');
     assert.ok(fs.readFileSync(path.join(PLUGIN_ROOT, 'skills/lean-dev/SKILL.md')).length <= 12000, 'SKILL.md must be <= 12,000 B');
@@ -122,9 +123,28 @@ describe('lean-dev v4.0 OSS plugin structure, templates, and <=5000 token self-b
         assert.equal(changelog.includes(ver), true, `CHANGELOG.md missing ${ver}`);
       }
 
+      const readmeZh = fs.readFileSync(path.join(PLUGIN_ROOT, 'README.zh-CN.md'), 'utf8');
+      assert.equal((readmeZh.split(/\r?\n/)[0] || '').includes(`v${pJson.version}`), true, `README.zh-CN.md first line must include v${pJson.version}`);
+      assert.match(readmeZh, /仅在 Windows/);
+      assert.match(readmeZh, /macOS \/ Linux/);
+      assert.match(readmeZh, /npx skills add sutupikk-cyber\/lean-dev/);
+
+      const svgPath = path.join(PLUGIN_ROOT, 'assets/workflow-overview.svg');
+      const svgBuf = fs.readFileSync(svgPath);
+      assert.equal(svgBuf[0] === 0xEF && svgBuf[1] === 0xBB && svgBuf[2] === 0xBF, false, 'Unexpected BOM in workflow-overview.svg');
+      assert.equal(svgBuf.includes(Buffer.from('\r\n')), false, 'Unexpected CRLF in workflow-overview.svg');
+      const svgText = svgBuf.toString('utf8').trim();
+      assert.equal(svgText.startsWith('<svg') && svgText.endsWith('</svg>'), true, 'workflow-overview.svg must be valid standalone SVG');
+      const svgWithoutNs = svgText.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '');
+      assert.equal(/<script\b|<image\b|https?:\/\//i.test(svgWithoutNs), false, 'workflow-overview.svg must stay self-contained without scripts or external URLs');
+
       const activeFiles = [
         changelogPath,
         path.join(PLUGIN_ROOT, 'CONTRIBUTING.md'),
+        path.join(PLUGIN_ROOT, 'README.zh-CN.md'),
+        path.join(PLUGIN_ROOT, 'docs/setup-and-commands.md'),
+        path.join(PLUGIN_ROOT, 'examples/case-unauthorized-release-blocked.md'),
+        path.join(PLUGIN_ROOT, 'examples/case-safety-regression-caught.md'),
         ...listFilesByExt(path.join(PLUGIN_ROOT, 'scripts'), ['.mjs', '.ps1']),
         ...listFilesByExt(path.join(PLUGIN_ROOT, 'tests'), ['.mjs']),
       ];
@@ -175,11 +195,12 @@ describe('lean-dev v4.0 OSS plugin structure, templates, and <=5000 token self-b
       }
     }
 
-    // Project-first global-fallback locator in stage1-review.md and README.md
-    for (const [label, doc] of [
-      ['stage1-review.md', stage1Ref],
-      ['README.md', readme],
-    ]) {
+    // Project-first global-fallback locator in stage1-review.md and source docs/setup-and-commands.md
+    const locatorDocs = [['stage1-review.md', stage1Ref]];
+    if (IS_SOURCE_REPO) {
+      locatorDocs.push(['docs/setup-and-commands.md', fs.readFileSync(path.join(PLUGIN_ROOT, 'docs/setup-and-commands.md'), 'utf8')]);
+    }
+    for (const [label, doc] of locatorDocs) {
       const projIdx = doc.indexOf('.agents\\plugins\\lean-dev\\skills\\lean-dev\\scripts\\codex-review.mjs');
       const globIdx = doc.indexOf('.gemini\\config\\plugins\\lean-dev\\skills\\lean-dev\\scripts\\codex-review.mjs');
       assert.ok(projIdx !== -1 && globIdx !== -1 && projIdx < globIdx, `${label} must locate project-level codex-review.mjs before global fallback`);
@@ -187,6 +208,20 @@ describe('lean-dev v4.0 OSS plugin structure, templates, and <=5000 token self-b
       assert.match(doc, /CODEX_CLI_EXE/);
     }
     assert.match(stage1Ref, /\.\/\.agents\/plugins\/lean-dev\/skills\/lean-dev\/scripts\/codex-review\.mjs/);
+
+    // Verify local relative links & images in public landing/setup docs exist and never reference gitignored _reviews/
+    if (IS_SOURCE_REPO) {
+      for (const relDoc of ['README.md', 'README.zh-CN.md', 'docs/setup-and-commands.md']) {
+        const docPath = path.join(PLUGIN_ROOT, relDoc);
+        const docText = fs.readFileSync(docPath, 'utf8');
+        for (const m of docText.matchAll(/!?\[[^\]]*\]\(([^)#:\s]+)(?:#[^)]*)?\)/g)) {
+          const href = m[1];
+          assert.equal(/(^|\/)_reviews(\/|$)/.test(href), false, `Public doc ${relDoc} must not link gitignored _reviews/: ${href}`);
+          const target = path.resolve(path.dirname(docPath), href);
+          assert.equal(fs.existsSync(target), true, `Broken relative link ${href} in ${relDoc}`);
+        }
+      }
+    }
 
     // orca-handoff.md §0 bounds & templates
     const lines = orcaRef.split(/\r?\n/);
@@ -230,6 +265,12 @@ describe('lean-dev v4.0 OSS plugin structure, templates, and <=5000 token self-b
 
     // PowerShell code block & model flag safety across all docs
     const docs = [readme, skill, ...ALL_REFS.map((r) => fs.readFileSync(path.join(refsDir, r), 'utf8'))];
+    if (IS_SOURCE_REPO) {
+      docs.push(
+        fs.readFileSync(path.join(PLUGIN_ROOT, 'README.zh-CN.md'), 'utf8'),
+        fs.readFileSync(path.join(PLUGIN_ROOT, 'docs/setup-and-commands.md'), 'utf8'),
+      );
+    }
     for (const doc of docs) {
       for (const block of doc.match(/```powershell[\s\S]*?```/g) || []) {
         assert.equal(/&&|\|\|/.test(block), false, `Found && or || in PowerShell block:\n${block}`);
